@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дипломатический ответ</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #16213e;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        .card {
+            background: #0f3460;
+            border-radius: 25px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            color: #e0e0e0;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        h2 { text-align: center; margin-bottom: 20px; font-weight: 300; }
+        .critic-phrase {
+            background: #1a1a2e;
+            border-left: 4px solid #e94560;
+            padding: 15px 20px;
+            border-radius: 0 15px 15px 0;
+            font-style: italic;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option {
+            background: #1a1a2e;
+            border: 2px solid #3a5a90;
+            border-radius: 15px;
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option:hover { background: #233; border-color: #7aa; }
+        .option.correct { border-color: #4caf50; background: #1e3b1e; }
+        .option.wrong { border-color: #f44336; background: #3b1e1e; }
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            min-height: 40px;
+        }
+        button {
+            background: #e94560;
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+        }
+        button:hover { background: #ff6b81; }
+        .score { text-align: right; color: #aaa; margin-top: 10px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>🎙️ Дипломатический ответ</h2>
+    <div class="critic-phrase" id="criticPhrase">Загрузка...</div>
+    <div class="options" id="optionsContainer"></div>
+    <div class="feedback" id="feedback"></div>
+    <button onclick="nextQuestion()">⏭ Следующая</button>
+    <div class="score" id="score">Правильно: 0</div>
+</div>
+
+<script>
+    const scenarios = [
+        {
+            critic: "Ты никогда не справляешься. Ты просто бездарь.",
+            options: [
+                "А ты вообще кто такой, чтобы меня судить?",
+                "Наверное, вы правы. Я действительно ни на что не гожусь.",
+                "Когда я слышу такие обобщения, я чувствую обесценивание моего труда. Я могу ошибаться, но это не отменяет моих достижений. Что конкретно я сделал не так?",
+                "Ой, да ладно, не драматизируй. Подумаешь, пара ошибок."
+            ],
+            correct: 2
+        },
+        {
+            critic: "Всем было бы лучше без тебя.",
+            options: [
+                "Исчезни тогда!",
+                "Может, вы и правы... (отворачивается)",
+                "Я слышу, что вы очень расстроены. Но такие слова мне больно слышать. Мне важно понимать, что происходит, чтобы исправить ситуацию. Вы можете сказать, что именно случилось?",
+                "Да, мне тоже иногда так кажется."
+            ],
+            correct: 2
+        },
+        {
+            critic: "Твои чувства — ерунда. Ты просто раздуваешь из мухи слона.",
+            options: [
+                "Заткнись и не указывай мне, что чувствовать!",
+                "Вы абсолютно правы, я слишком чувствительный.",
+                "Для меня это важно. Мои чувства реальны, даже если вам они кажутся незначительными. Я бы хотел, чтобы вы выслушали меня без оценок.",
+                "Ой, всё, проехали."
+            ],
+            correct: 2
+        }
+    ];
+    let current = 0;
+    let correctCount = 0;
+
+    function loadScenario(index) {
+        const s = scenarios[index % scenarios.length];
+        document.getElementById('criticPhrase').textContent = '«' + s.critic + '»';
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+        s.options.forEach((opt, i) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.textContent = opt;
+            div.addEventListener('click', () => {
+                const options = container.querySelectorAll('.option');
+                options.forEach(o => o.classList.remove('correct', 'wrong'));
+                if (i === s.correct) {
+                    div.classList.add('correct');
+                    document.getElementById('feedback').innerHTML = '✅ <b>Отлично!</b> Это ассертивный ответ.';
+                    if (!div.dataset.counted) {
+                        correctCount++;
+                        div.dataset.counted = '1';
+                        document.getElementById('score').textContent = 'Правильно: ' + correctCount;
+                    }
+                } else {
+                    div.classList.add('wrong');
+                    document.getElementById('feedback').innerHTML = '❌ Попробуйте ещё раз. Ищите ответ, который говорит о ваших чувствах и просит конкретики, без агрессии и самоуничижения.';
+                }
+            });
+            container.appendChild(div);
+        });
+        document.getElementById('feedback').innerHTML = '';
+    }
+
+    function nextQuestion() {
+        current++;
+        loadScenario(current);
+    }
+
+    loadScenario(0);
+</script>
+</body>
+</html>
