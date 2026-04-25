@@ -5,155 +5,400 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Дипломатический ответ</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            background: #16213e;
+            background: #0f172a;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-family: 'Segoe UI', sans-serif;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             padding: 20px;
         }
+
         .card {
-            background: #0f3460;
-            border-radius: 25px;
-            padding: 30px;
-            max-width: 500px;
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border-radius: 30px;
+            padding: 35px 25px;
+            max-width: 550px;
             width: 100%;
-            color: #e0e0e0;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.6);
+            transition: all 0.3s ease;
         }
-        h2 { text-align: center; margin-bottom: 20px; font-weight: 300; }
+
+        .progress {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 25px;
+        }
+
+        .progress-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #334155;
+            transition: background 0.3s;
+        }
+
+        .progress-dot.done {
+            background: #22c55e;
+        }
+
+        .progress-dot.current {
+            background: #f59e0b;
+            box-shadow: 0 0 10px #f59e0b;
+        }
+
+        h2 {
+            text-align: center;
+            font-weight: 500;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .scenario-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
         .critic-phrase {
-            background: #1a1a2e;
-            border-left: 4px solid #e94560;
-            padding: 15px 20px;
-            border-radius: 0 15px 15px 0;
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid #ef4444;
+            padding: 18px 20px;
+            border-radius: 0 16px 16px 0;
+            font-size: 1.2rem;
             font-style: italic;
             margin-bottom: 20px;
-            font-size: 1.2rem;
+            color: #fecaca;
+            line-height: 1.5;
         }
+
         .options {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
         }
+
         .option {
-            background: #1a1a2e;
-            border: 2px solid #3a5a90;
-            border-radius: 15px;
-            padding: 12px 15px;
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 16px;
+            padding: 16px 18px;
             cursor: pointer;
-            transition: 0.2s;
-        }
-        .option:hover { background: #233; border-color: #7aa; }
-        .option.correct { border-color: #4caf50; background: #1e3b1e; }
-        .option.wrong { border-color: #f44336; background: #3b1e1e; }
-        .feedback {
-            margin-top: 15px;
-            padding: 10px;
-            border-radius: 10px;
-            text-align: center;
-            min-height: 40px;
-        }
-        button {
-            background: #e94560;
-            border: none;
-            color: white;
-            padding: 12px 25px;
-            border-radius: 25px;
+            transition: all 0.2s ease;
+            color: #cbd5e1;
+            line-height: 1.5;
             font-size: 1rem;
-            cursor: pointer;
-            margin-top: 15px;
-            width: 100%;
         }
-        button:hover { background: #ff6b81; }
-        .score { text-align: right; color: #aaa; margin-top: 10px; }
+
+        .option:hover {
+            border-color: #64748b;
+            background: #273448;
+        }
+
+        .option.selected {
+            border-color: currentColor;
+        }
+
+        .option.correct {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.1);
+            color: #bbf7d0;
+        }
+
+        .option.wrong {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+            color: #fecaca;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .option .label {
+            font-weight: 700;
+            margin-right: 8px;
+            color: #64748b;
+        }
+
+        .feedback {
+            margin-top: 18px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            text-align: center;
+            font-weight: 500;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .feedback.correct-fb {
+            background: rgba(34, 197, 94, 0.15);
+            color: #bbf7d0;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .feedback.wrong-fb {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fecaca;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        button {
+            background: #334155;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background: #475569;
+        }
+
+        button.primary {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: white;
+        }
+
+        button.primary:hover {
+            background: #dc2626;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        .streak {
+            color: #f59e0b;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
-<div class="card">
-    <h2>🎙️ Дипломатический ответ</h2>
-    <div class="critic-phrase" id="criticPhrase">Загрузка...</div>
-    <div class="options" id="optionsContainer"></div>
-    <div class="feedback" id="feedback"></div>
-    <button onclick="nextQuestion()">⏭ Следующая</button>
-    <div class="score" id="score">Правильно: 0</div>
-</div>
+    <div class="card">
+        <div class="progress" id="progressBar"></div>
+        <h2>🎙️ Дипломатический ответ</h2>
+        <div class="scenario-label" id="scenarioLabel">Ситуация</div>
+        <div class="critic-phrase" id="criticPhrase">Загрузка...</div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="controls">
+            <button id="nextBtn" onclick="nextQuestion()">⏭ Дальше</button>
+        </div>
+        <div class="scoreboard">
+            <span id="scoreDisplay">Счёт: 0</span>
+            <span class="streak" id="streakDisplay"></span>
+        </div>
+    </div>
 
-<script>
-    const scenarios = [
-        {
-            critic: "Ты никогда не справляешься. Ты просто бездарь.",
-            options: [
-                "А ты вообще кто такой, чтобы меня судить?",
-                "Наверное, вы правы. Я действительно ни на что не гожусь.",
-                "Когда я слышу такие обобщения, я чувствую обесценивание моего труда. Я могу ошибаться, но это не отменяет моих достижений. Что конкретно я сделал не так?",
-                "Ой, да ладно, не драматизируй. Подумаешь, пара ошибок."
-            ],
-            correct: 2
-        },
-        {
-            critic: "Всем было бы лучше без тебя.",
-            options: [
-                "Исчезни тогда!",
-                "Может, вы и правы... (отворачивается)",
-                "Я слышу, что вы очень расстроены. Но такие слова мне больно слышать. Мне важно понимать, что происходит, чтобы исправить ситуацию. Вы можете сказать, что именно случилось?",
-                "Да, мне тоже иногда так кажется."
-            ],
-            correct: 2
-        },
-        {
-            critic: "Твои чувства — ерунда. Ты просто раздуваешь из мухи слона.",
-            options: [
-                "Заткнись и не указывай мне, что чувствовать!",
-                "Вы абсолютно правы, я слишком чувствительный.",
-                "Для меня это важно. Мои чувства реальны, даже если вам они кажутся незначительными. Я бы хотел, чтобы вы выслушали меня без оценок.",
-                "Ой, всё, проехали."
-            ],
-            correct: 2
+    <script>
+        const scenarios = [
+            {
+                label: "Внутренний критик",
+                critic: "Ты никогда не справляешься. Всё, за что ни возьмёшься, разваливается.",
+                options: [
+                    "А кто ты такой, чтобы судить меня? Сам-то идеален?",
+                    "Ты прав. Я действительно ни на что не гожусь и не стою вашего времени.",
+                    "Когда я слышу такие обобщения, я чувствую, что мой труд обесценивают. Я могу ошибаться, но это не значит, что я 'никогда не справляюсь'. Давай посмотрим на факты: что именно пошло не так и как это исправить?",
+                    "Ой, да ладно, не драматизируй. У всех бывают провалы, ничего страшного."
+                ],
+                correct: 2
+            },
+            {
+                label: "Давление большинством",
+                critic: "Все так считают. Если ты против — значит, с тобой что-то не так.",
+                options: [
+                    "Да пошли вы! Я не обязан быть как все.",
+                    "Наверное, вы правы. Я всегда был странным и никому не нравился.",
+                    "То, что 'все так считают', не делает это мнение единственно верным. Я думаю иначе и готов объяснить свою позицию, если вам интересно её услышать.",
+                    "Хм, может, мне и правда стоит прислушаться... Я уже не знаю, кто я."
+                ],
+                correct: 2
+            },
+            {
+                label: "Обесценивание",
+                critic: "Твои чувства — ерунда. Ты слишком остро реагируешь.",
+                options: [
+                    "Заткнись и не указывай мне, что чувствовать!",
+                    "Извините, я постараюсь больше не показывать свои эмоции.",
+                    "Мои чувства реальны для меня, даже если вам они кажутся незначительными. Когда вы называете их 'ерундой', я ощущаю себя невидимым. Пожалуйста, выслушайте меня без оценок.",
+                    "Да, возможно, я слишком чувствительный. Надо быть попроще."
+                ],
+                correct: 2
+            },
+            {
+                label: "Газлайтинг",
+                critic: "Ты всё придумываешь. Никто тебя не обижал, это просто твои фантазии.",
+                options: [
+                    "Может, это ты врёшь? Отличное газлайтинг-шоу!",
+                    "Прости, я, наверное, правда всё неправильно понял. Не обращайте внимания.",
+                    "Я слышу, что вы отрицаете мой опыт. Но я помню, что произошло, и мои ощущения имеют значение. Я не прошу вас соглашаться со мной, но прошу уважать моё право на восприятие.",
+                    "Знаете, вы, может, и правы. Я уже сам запутался в своих чувствах."
+                ],
+                correct: 2
+            },
+            {
+                label: "Сравнение с другими",
+                critic: "Посмотри на других — у них получается. Ты хуже.",
+                options: [
+                    "Ой, да иди ты! Я не обязан быть лучше всех.",
+                    "Вы абсолютно правы. Я никогда не дотяну до их уровня. Мне жаль, что я такой.",
+                    "Сравнение с другими — не самый полезный метод оценки. У каждого свой путь и свой темп. Я не хуже и не лучше — я просто другой. Давайте обсудим мой прогресс, а не чужие результаты.",
+                    "Ну да, они крутые. Я попробую быть как они, хотя вряд ли получится."
+                ],
+                correct: 2
+            },
+            {
+                label: "Манипуляция чувством вины",
+                critic: "Ты всё портишь. Если бы не ты, всё было бы хорошо.",
+                options: [
+                    "Отлично, тогда я уйду! Разбирайтесь сами!",
+                    "Мне очень жаль, что я всё испортил. Я наверное самый плохой человек на свете.",
+                    "Я вижу, что вы расстроены и связываете это со мной. Но я не единственный фактор. Давайте вместе разберёмся, что случилось, и что каждый из нас может сделать, чтобы исправить ситуацию.",
+                    "Да я вообще не понимаю, о чём речь. Вы преувеличиваете."
+                ],
+                correct: 2
+            }
+        ];
+
+        let totalScore = 0;
+        let streak = 0;
+        let currentIndex = 0;
+        let answered = false;
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
         }
-    ];
-    let current = 0;
-    let correctCount = 0;
 
-    function loadScenario(index) {
-        const s = scenarios[index % scenarios.length];
-        document.getElementById('criticPhrase').textContent = '«' + s.critic + '»';
-        const container = document.getElementById('optionsContainer');
-        container.innerHTML = '';
-        s.options.forEach((opt, i) => {
-            const div = document.createElement('div');
-            div.className = 'option';
-            div.textContent = opt;
-            div.addEventListener('click', () => {
-                const options = container.querySelectorAll('.option');
-                options.forEach(o => o.classList.remove('correct', 'wrong'));
-                if (i === s.correct) {
-                    div.classList.add('correct');
-                    document.getElementById('feedback').innerHTML = '✅ <b>Отлично!</b> Это ассертивный ответ.';
-                    if (!div.dataset.counted) {
-                        correctCount++;
-                        div.dataset.counted = '1';
-                        document.getElementById('score').textContent = 'Правильно: ' + correctCount;
-                    }
-                } else {
-                    div.classList.add('wrong');
-                    document.getElementById('feedback').innerHTML = '❌ Попробуйте ещё раз. Ищите ответ, который говорит о ваших чувствах и просит конкретики, без агрессии и самоуничижения.';
-                }
+        function loadQuestion(index) {
+            const s = scenarios[index % scenarios.length];
+
+            // Создаём массив индексов вариантов и перемешиваем
+            const optionIndices = shuffle([0, 1, 2, 3]);
+            const correctIdxInShuffled = optionIndices.indexOf(s.correct);
+
+            // Перемешиваем варианты соответственно
+            const shuffledOptions = optionIndices.map(i => s.options[i]);
+
+            document.getElementById('scenarioLabel').textContent = s.label.toUpperCase();
+            document.getElementById('criticPhrase').textContent = '«' + s.critic + '»';
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            shuffledOptions.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                const labelSpan = document.createElement('span');
+                labelSpan.className = 'label';
+                labelSpan.textContent = ['A', 'B', 'C', 'D'][i] + '.';
+                div.appendChild(labelSpan);
+                div.appendChild(document.createTextNode(' ' + opt));
+                div.addEventListener('click', () => handleAnswer(div, i, correctIdxInShuffled));
+                container.appendChild(div);
             });
-            container.appendChild(div);
-        });
-        document.getElementById('feedback').innerHTML = '';
-    }
 
-    function nextQuestion() {
-        current++;
-        loadScenario(current);
-    }
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('feedback').innerHTML = '';
+            document.getElementById('nextBtn').style.display = 'none';
+            answered = false;
+        }
 
-    loadScenario(0);
-</script>
+        function handleAnswer(div, selectedIdx, correctIdx) {
+            if (answered) return;
+            answered = true;
+
+            const options = document.querySelectorAll('.option');
+            options.forEach(o => o.classList.add('disabled'));
+
+            const fb = document.getElementById('feedback');
+
+            if (selectedIdx === correctIdx) {
+                div.classList.add('correct');
+                fb.className = 'feedback correct-fb';
+                fb.innerHTML = '✅ <b>Отлично!</b> Это ассертивный ответ — вы говорите о своих чувствах, просите конкретики и не обвиняете собеседника.';
+                totalScore++;
+                streak++;
+            } else {
+                div.classList.add('wrong');
+                options[correctIdx].classList.add('correct');
+                fb.className = 'feedback wrong-fb';
+                fb.innerHTML = '❌ Хорошая попытка! Правильный ответ подсвечен зелёным. Обратите внимание: в нём есть три части — признание ситуации, описание своих чувств и конкретное предложение или просьба.';
+                streak = 0;
+            }
+
+            updateScoreboard();
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            loadQuestion(currentIndex);
+            updateProgress();
+        }
+
+        function updateScoreboard() {
+            document.getElementById('scoreDisplay').textContent = 'Счёт: ' + totalScore;
+            const streakEl = document.getElementById('streakDisplay');
+            streakEl.textContent = streak > 1 ? '🔥 ' + streak + ' подряд!' : '';
+        }
+
+        function updateProgress() {
+            const total = scenarios.length;
+            const current = currentIndex % total;
+            const bar = document.getElementById('progressBar');
+            bar.innerHTML = '';
+            for (let i = 0; i < total; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'progress-dot';
+                if (i < current) dot.classList.add('done');
+                if (i === current) dot.classList.add('current');
+                bar.appendChild(dot);
+            }
+        }
+
+        updateProgress();
+        loadQuestion(0);
+        updateScoreboard();
+    </script>
 </body>
 </html>
